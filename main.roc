@@ -1,8 +1,5 @@
 # SPDX-License-Identifier: UPL-1.0
 # Copyright (c) 2026 Simon Redding
-    
-## Generate static websites from markdwon
-##
 app [main!] {
     cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
     parser: "https://github.com/lukewilliamboswell/roc-parser/releases/download/6.0.0/7j67bdgEMRsua6VnhcYASXRymN5pYgUC9qV4bHFupbf9.tar.zst",
@@ -17,6 +14,7 @@ import Day01
 import Day02
 import Day03
 import Day04
+import Day05
 
 main! = |args| {
     match args.map_try(OsStr.to_str_try)? {
@@ -24,6 +22,7 @@ main! = |args| {
         ["2"] => Day02.run!()
         ["3"] => Day03.run!()
         ["4"] => Day04.run!()
+        ["5"] => Day05.run!()
         a => Stdout.line!("invalid args: ${Str.inspect(a)}")
     }
 }
