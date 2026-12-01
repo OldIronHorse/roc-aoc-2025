@@ -5,19 +5,27 @@ import Assert
 
 Day08 := {}.{
     run! = || {
-        p = File.open_reader!("day08.txt")?
+        lines = File.open_reader!("day08.txt")?
             .lines()
             .collect!()
+        cxns = lines
             .map_try(|line| (junction_box).parse_str(line?))?
             |> all_connections()
             .sort()
+        p = cxns
             .take_first(1000)
             |> circuits_from_connections()
             .map(Set.len)
             .sort()
             .take_last(3)
             .fold(1, U64.times)
-        Stdout.line!("Day 08, part 1: ${p.to_str()}")
+        _ = Stdout.line!("Day 08, part 1: ${p.to_str()}")?
+        last_p = cxns
+            |> connect_all_last(lines.len())
+            .boxes
+            .map(|b| b.x)
+            .fold(1, U64.times)
+        Stdout.line!("Day 08, part 2: ${last_p.to_str()}")
     }
 }
 
@@ -94,6 +102,29 @@ circuits_from_connections = |connections| {
                             (circ0.union(circ1), cs)
                 )
                 do(rest, circs_new.append(circ_new))
+            }
+        }
+
+    do(connections, [])
+}
+
+connect_all_last = |connections, box_count| {
+    do = |cxns, circuits|
+        match cxns {
+            [] => crash "unreachable"
+            [cxn, .. as rest] => {
+                (circ_new, circs_new) = circuits.fold(
+                    (cxn.boxes, []),
+                    |(circ0, cs), circ1|
+                        if circ0.intersection(circ1).is_empty()
+                            (circ0, cs.append(circ1))
+                        else
+                            (circ0.union(circ1), cs)
+                )
+                if circ_new.len() == box_count
+                    cxn
+                else
+                    do(rest, circs_new.append(circ_new))
             }
         }
 
@@ -177,6 +208,44 @@ expect {
             .map(Set.len)
             .sort()
             .take_last(3)
+            .fold(1, U64.times)
+    )
+}
+
+expect {
+    input = [
+        "162,817,812",
+        "57,618,57",
+        "906,360,560",
+        "592,479,940",
+        "352,342,300",
+        "466,668,158",
+        "542,29,236",
+        "431,825,988",
+        "739,650,466",
+        "52,470,668",
+        "216,146,977",
+        "819,987,18",
+        "117,168,530",
+        "805,96,715",
+        "346,949,466",
+        "970,615,88",
+        "941,993,340",
+        "862,61,35",
+        "984,92,344",
+        "425,690,689",
+    ]
+
+    last_cxn = input
+        .map_try(|line| (junction_box).parse_str(line))?
+        |> all_connections()
+        .sort()
+        |> connect_all_last(input.len())
+
+    Assert.equal(
+        25272,
+        last_cxn.boxes
+            .map(|b| b.x)
             .fold(1, U64.times)
     )
 }
